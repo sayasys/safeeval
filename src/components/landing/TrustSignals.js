@@ -2,17 +2,23 @@
 // strong fact, supporting line underneath. No card chrome -- this should read
 // as one confident proof line, not four chips. Cool palette only.
 const SIGNALS = [
+  // STEVEN: dropped the test-count claim here (was a raw count -- eleven-hundred
+  // plus, earlier nine-oh-eight) per your call 2026-06-01 -- consistent with
+  // softening exact counts on
+  // /case-study (8fa56e3). Landing strip still needs substance for a skimming
+  // T&S panel, so the stat slot now carries a verb ('Verified') and the label
+  // says *what* the suite checks rather than how many tests there are.
   {
-    value: '908',
-    sub: 'Tests passing on every commit',
+    value: 'Verified',
+    sub: 'Classifier behavior, API contracts, and policy lockstep, checked on every commit',
   },
   {
     value: 'Zero',
     sub: 'PII retained from evaluations',
   },
   {
-    value: 'Every classification',
-    sub: 'Traceable to the rule that fired',
+    value: 'Traceable',
+    sub: 'Every classification carries the rule that fired',
   },
   {
     value: 'Stable',
@@ -37,7 +43,7 @@ export default function TrustSignals() {
         <dl className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10">
           {SIGNALS.map(signal => (
             <div key={signal.sub}>
-              <dt className="text-5xl md:text-6xl font-semibold tracking-tight text-brand-blue leading-tight">
+              <dt className="text-4xl md:text-5xl font-semibold tracking-tight text-brand-blue leading-tight">
                 {signal.value}
               </dt>
               <dd className="mt-3 text-sm text-slate-600 leading-relaxed">
