@@ -36,7 +36,12 @@ describe('evaluator layout: portfolio-cut chrome', () => {
 describe('landing Nav: current-tab highlight', () => {
   it('accepts a current prop and marks the matching link', () => {
     expect(NAV_SRC).toContain('function Nav({ current })');
-    expect(NAV_SRC).toContain("aria-current={current === link.href ? 'page' : undefined}");
+    // Current-tab matching is factored into an isCurrent(link, current) helper
+    // so a grouped link (e.g. "Demo") can also light up for its aliased family
+    // routes (/evaluator, /intelligence); aria-current keys off its result.
+    expect(NAV_SRC).toContain('function isCurrent(link, current)');
+    expect(NAV_SRC).toContain('current === link.href');
+    expect(NAV_SRC).toContain("aria-current={active ? 'page' : undefined}");
     expect(NAV_SRC).toContain('font-medium');
   });
 });

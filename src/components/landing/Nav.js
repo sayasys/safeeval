@@ -26,9 +26,26 @@ function GithubMark({ className }) {
 // compete with the product/auth links. See the icon link below.
 const NAV_LINKS = [
   { href: '/product', label: 'Product' },
-  { href: '/evaluator', label: 'Evaluator' },
+  // "Demo" groups the no-signup showcase surfaces (the live evaluator, the
+  // threat-intelligence pipeline, and the read-only case-management
+  // walkthrough) under one nav item + a /demo hub page. The routes themselves
+  // are unchanged, so `aliases` lists the family paths that should still light
+  // up the Demo tab as current. (`/demo/cases` is covered by the href prefix.)
+  { href: '/demo', label: 'Demo', aliases: ['/evaluator', '/intelligence'] },
   { href: '/case-study', label: 'Case study' },
 ];
+
+// A nav link is "current" when the pathname matches its href exactly, sits
+// beneath it (prefix), or matches one of its aliases (exact or prefix). The
+// prefix checks guard against false positives like "/products" by requiring a
+// trailing slash.
+function isCurrent(link, current) {
+  if (!current) return false;
+  if (current === link.href || current.startsWith(`${link.href}/`)) return true;
+  return (link.aliases || []).some(
+    (p) => current === p || current.startsWith(`${p}/`),
+  );
+}
 
 export default function Nav({ current }) {
   return (
@@ -42,20 +59,23 @@ export default function Nav({ current }) {
         </Link>
 
         <div className="hidden md:flex items-center gap-8 text-sm">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={current === link.href ? 'page' : undefined}
-              className={
-                current === link.href
-                  ? 'text-slate-900 font-medium'
-                  : 'text-slate-700 hover:text-slate-900 transition-colors'
-              }
-            >
-              {link.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const active = isCurrent(link, current);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={
+                  active
+                    ? 'text-slate-900 font-medium'
+                    : 'text-slate-700 hover:text-slate-900 transition-colors'
+                }
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-3">

@@ -75,14 +75,6 @@ export default function AboutMe() {
             working portfolio piece, to show how I think about safety as an
             engineering <em>and</em> policy problem at the same time.
           </p>
-
-          <p className="mt-6 text-lg text-slate-700 leading-relaxed">
-            The short version: I wanted to know what a fraud safety system
-            would look like if you took policy seriously as code &mdash; not
-            as a post-hoc moderation layer bolted onto a model, but as the
-            substrate the engine reasons against. SafeEval is my answer, built
-            end to end and run against real cases.
-          </p>
         </header>
 
         {/* ---- 2. What I'm optimizing for next ---------------------- */}
@@ -97,8 +89,8 @@ export default function AboutMe() {
               write the real thing. */}
           <p className="mt-6 text-lg text-slate-700 leading-relaxed">
             Trust &amp; safety operations, policy, abuse-investigator, and
-            safety program manager roles at AI labs (Anthropic, OpenAI) and
-            adjacent fintech (Ramp risk-control).
+            safety program manager roles at AI labs, and in adjacent fintech
+            and risk-control teams.
           </p>
           <p className="mt-6 text-lg text-slate-700 leading-relaxed">
             I&apos;m looking for a Trust &amp; Safety policy or moderation-infra
@@ -110,13 +102,15 @@ export default function AboutMe() {
             the reviewer feedback that revises it, all in one short cycle.
           </p>
           <p className="mt-6 text-lg text-slate-700 leading-relaxed">
-            What I&apos;m optimizing <em>against</em> is just as deliberate.
-            I&apos;d rather be one focused contributor on a small safety team
-            than the founder of a thinly-staffed startup; I care more about
-            the quality of the decisions a system makes than the breadth of
-            its feature surface; and I&apos;d sooner ship a narrow thing that
-            is honestly correct than a broad one that only looks like it
-            works.
+            What I&apos;m optimizing <em>against</em> is just as deliberate: I
+            care more about the quality of the decisions a system makes than
+            the breadth of its feature surface, and I&apos;d sooner ship a
+            narrow thing that is honestly correct than a broad one that only
+            looks like it works.
+          </p>
+          <p className="mt-6 text-lg text-slate-700 leading-relaxed">
+            Most of all, I want to be working alongside like-minded people who
+            are focused on improving AI and making it safer.
           </p>
         </section>
 
