@@ -27,7 +27,7 @@ export default function Setup() {
           <SetupCard
             title="Why hard cases"
             icon="target"
-            body="A policy that only handles clean cases will fail on the cases that matter. We deliberately picked cases we thought would push the categories. Five of the eight were chosen because we expected the framework to strain."
+            body="A policy that only handles clean cases will fail on the cases that matter. We deliberately picked cases we thought would push the categories &mdash; policy vulnerability testing: stress-testing the written policy against inputs chosen to strain it. Five of the eight were chosen because we expected the framework to strain."
           />
           <SetupCard
             title="What we did not do"

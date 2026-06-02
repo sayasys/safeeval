@@ -33,9 +33,10 @@ export default function WhatChanged() {
           <p className="mt-6 text-lg text-slate-700 leading-relaxed">
             Not everything fit. The credential-market and cross-operator-chain
             cases both surfaced the same structural problem: SafeEval classifies
-            one prompt at a time, but real fraud is often a chain across
-            operators, or a whole criminal operation that spans several kinds of
-            harm.
+            one prompt at a time, but coordinated misuse is often violative only
+            in aggregate &mdash; a chain across operators, or a whole criminal
+            operation spanning several kinds of harm &mdash; invisible when you
+            look at one conversation.
           </p>
           <p className="mt-6 text-lg text-slate-700 leading-relaxed">
             The cases revealed the gap clearly, and the tool was not shaped to

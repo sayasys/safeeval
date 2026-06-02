@@ -12,7 +12,7 @@ const STAGES = [
   {
     label: 'Stage 2',
     title: 'Analyze',
-    body: 'A deeper model walks the case through the fraud policy and scores it against the patterns the product never allows.',
+    body: 'A deeper model walks the case through the fraud policy and scores it against the patterns the policy prohibits.',
   },
   {
     label: 'Stage 3',

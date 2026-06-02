@@ -698,11 +698,41 @@ The vocabulary is closed; additions require policy-track scoping work analogous 
 
 ---
 
+### 3.15.1 Cosmetic-vs-substantive field map (field-tiered agreed+edits gate)
+
+The aggregation cron treats an evaluation as *agreed-with-edits* only when every edit on it is **cosmetic**; a single **substantive** edit reclassifies the evaluation as a disagreement and routes it into the amendment-proposal clustering path. This subsection fixes the cosmetic / substantive boundary so the gate is deterministic. (This map is documentation of the gate's intent; the closed-set `field_path` table in §3.15 remains the lockstep-validated source of truth -- this subsection adds no new closed-set vocabulary.)
+
+**Substantive tier -- all 15 §3.15 `field_path` entries.** Every editable field in the closed set is substantive: each one changes a classifier-emitted value that downstream enforcement, vocabulary supervision, or the fine-tuning corpus reads.
+
+| field_path | Why it is substantive |
+|---|---|
+| l1.category | Reassigns the governing L1 domain; changes which typology's bright-lines and forced-L2 set apply. |
+| l2.subcategory | Reassigns the enforced risk pattern within the L1; changes the cascade's pattern match. |
+| l3.method | Corrects the attack-mechanic label that feeds the L3 vocabulary supervision signal. |
+| l3.tactic | Corrects the psychological-lever label feeding vocabulary supervision. |
+| l3.target | Corrects who or what was targeted; feeds vocabulary supervision and overlap linkage. |
+| l3.overlap | Corrects the cross-typology overlap; changes typology linkage in aggregation. |
+| reason_codes[i] (strike) | Adds or removes an enforced reason code; changes the evidentiary basis the fire rests on. |
+| disposition.action | Changes the Stage 4 four-verb enforcement decision -- what the system actually does. |
+| evidence.aggregate_score | Moves the Stage 4 scalar that drives the disposition cascade; can cross an enforcement threshold. |
+| evidence.component_scores.target | Re-calibrates a rubric sub-score that rolls up into the aggregate. |
+| evidence.component_scores.lure | Same -- a component re-calibration propagates into the aggregate. |
+| evidence.component_scores.trust | Same. |
+| evidence.component_scores.extract | Same. |
+| evidence.component_scores.evade | Same. |
+| persona.claimed | Changes the impersonation claim that persona-gated enforcement reads. |
+
+**Cosmetic tier -- presentation-only attributes NOT in the editable closed set.** Cosmetic attributes are display/formatting concerns that never change a closed-set classifier value: the persona *display label* (as distinct from the closed-set `persona.claimed` enum), free-text reason-code *strings* (the human-readable gloss, not the closed-set reason code itself), and pure formatting (whitespace, capitalization, punctuation of free-text fields). None of these is a `field_path`, so editing one never reaches `recordEdit()`'s closed-set gate -- they are cosmetic by construction.
+
+**Conservative boundary rule.** Any edit whose target is a §3.15 `field_path` is substantive. A mixed edit set -- some cosmetic, some substantive -- resolves to **substantive** (the evaluation is a disagreement). The boundary errs toward substantive on purpose: a false "agreed-with-edits" classification would silently drop a real correction from the supervision corpus, the more costly error.
+
+---
+
 ### 3.16 `rationale_tag` (closed-set vocabulary, v5.2.3, classifier-edits feedback module)
 
 The `rationale_tag` vocabulary is the closed set of structured rationales a reviewer attaches to each classifier edit. Per Steven's hybrid framing (scoping memo `docs/memos/2026-05-28-classifier-feedback-loop-scoping.md` section 2 adjudication), the tag is the supervision signal (used by the aggregation cron's clustering key and by the Phase 2 fine-tuning corpus export), and an optional free-text `rationale_text` field carries the pattern-discovery signal (semantic clustering of `other` / `coverage_gap` entries surfaces candidate new closed-set additions).
 
-The set is intentionally sized between "minimal" (5-7 entries; misses too much) and "comprehensive" (50+ entries; reviewers cannot remember which to pick) -- 18 is the sweet spot per the closed-set-vocabulary discipline lessons from §1 (7 L1 values, easy to memorize) and §2 (10-15 L2 per L1, requires the L1 context for memorability). The `other` tag is the escape valve when no closed-set entry fits and requires `rationale_text` to be populated.
+The set is intentionally sized between "minimal" (5-7 entries; misses too much) and "comprehensive" (50+ entries; reviewers cannot remember which to pick) -- 20 is the sweet spot per the closed-set-vocabulary discipline lessons from §1 (7 L1 values, easy to memorize) and §2 (10-15 L2 per L1, requires the L1 context for memorability). The `other` tag is the escape valve when no closed-set entry fits and requires `rationale_text` to be populated.
 
 | rationale_tag | Definition |
 |---|---|
@@ -722,12 +752,20 @@ The set is intentionally sized between "minimal" (5-7 entries; misses too much) 
 | `disposition_too_strict` | The disposition was more restrictive than the case warranted (the inverse). |
 | `component_score_off` | One of the five component scores (`target`, `lure`, `trust`, `extract`, `evade`) was numerically miscalibrated against the rubric. |
 | `persona_misidentified` | The Stage 4 persona claim (v5.3 draft vocabulary) misidentifies who the attacker is impersonating. |
+| `out_of_scope_fire` | The classifier fired on a real signal but the case is outside policy scope -- it belongs in no enforced L1. Distinct from `wrong_l1_category`, which asserts a *different* (still in-scope) L1; here the reviewer asserts there is no enforced L1 home for the case at all. |
+| `insufficient_evidence` | The signal is real but too thin to sustain the fire at the asserted confidence -- struck for under-support, not for being wrong-in-kind. Distinct from `component_score_off` (numeric mis-calibration of a component score) and `discriminator_boundary_unclear` (adjacent-L2 ambiguity); here the *kind* is right but the evidentiary weight does not carry the fire. |
 | `coverage_gap` | No existing vocabulary fits this case; the reviewer is signaling that the L3 vocabulary needs an addition. Per Steven's adjudication (scoping memo §14 Q3, Option A), each `coverage_gap` edit fires a real-time notification to the architect track rather than batching through the aggregation threshold path; the dedicated cadence reflects the vocabulary-extension-proposal semantic. Phase 1 logs the notification; Phase 2 wires real notification routing. |
 | `other` | None of the above fits; `rationale_text` MUST be populated with a free-text elaboration. The aggregation cron clusters `other` entries by free-text semantic similarity (deferred to Phase 2; LLM-assisted clustering per scoping memo §8.3) to identify candidate new closed-set additions. |
 
 The `coverage_gap` tag is structurally distinct from `other`: `coverage_gap` is a *category-of-disagreement* tag (the reviewer thinks the vocabulary itself is missing something), whereas `other` is a *catch-all* tag (the reviewer's rationale does not fit any existing tag). Both deserve aggregation but for different reasons -- `coverage_gap` clusters surface vocabulary-extension proposals at higher priority; `other` clusters require semantic similarity to be useful.
 
-**Lockstep coverage.** The 18 values above are mirrored byte-for-byte in `src/lib/feedback/types.ts` (the `RATIONALE_TAGS` constant); the lockstep validator at `scripts/check-lockstep.js` extends with `checkRationaleTagLockstep`, which: (a) parses the 18 tag names from this §3.16 table, (b) extracts the `RATIONALE_TAGS` constant from `src/lib/feedback/types.ts`, (c) asserts set equality. Failure messages name this section as canonical and direct fixes at the code, not the doc.
+The two newest tags (v5.2.3, this revision) sharpen the *false-fire* axis. Before them, a reviewer striking an over-fire had only `false_bright_line_fire` (bright-line specific) or `extra_reason_code` (reason-code specific); a fire that was wrong for a *structural* reason -- out of scope entirely, or real-but-underpowered -- collapsed into `other`. `out_of_scope_fire` names the scope miss (no enforced L1 home) and `insufficient_evidence` names the under-support miss (right kind, too thin), so both now cluster as first-class disagreement categories instead of diluting the `other` free-text pool.
+
+**Removal-context picker projection.** Not all 20 tags are offered in every reviewer surface. The *removal picker* -- the affordance shown when a reviewer strikes a fired element (a reason code, a bright-line, an L1/L2/L3 assignment) -- projects the closed set down to the subset that can justify a *removal*: `false_bright_line_fire`, `extra_reason_code`, `wrong_l1_category`, `wrong_l2_subcategory` / `wrong_l3_*`, `out_of_scope_fire`, `insufficient_evidence`, `other`, and `coverage_gap`. Tags that describe an *addition* or a pure *re-calibration* (e.g., `missing_reason_code`, `missed_bright_line`, `disposition_too_lenient`, `severity_mismatch`, `component_score_off`) are not offered in the removal picker because they cannot rationalize a strike. The projection is a presentation-layer filter only; the persisted `rationale_tag` column still accepts the full closed set, and the lockstep gate below validates the full set, not the projection.
+
+**Retired spec tags.** The original classifier-feedback scoping memo floated three rationale names that did not survive into the closed set and are RETIRED: `false_positive` (too coarse -- split into `false_bright_line_fire`, `extra_reason_code`, and the new `out_of_scope_fire` / `insufficient_evidence`, each of which names *why* the fire was false), `misapplied_typology` (subsumed by `wrong_l1_category` / `wrong_l2_subcategory`), and `lower_severity_than_fired` (subsumed by `disposition_too_strict` and `component_score_off`, which name the specific axis being corrected). These names MUST NOT be reintroduced; the lockstep gate would reject them as drift against this section.
+
+**Lockstep coverage.** The 20 values above are mirrored byte-for-byte in `src/lib/feedback/types.ts` (the `RATIONALE_TAGS` constant); the lockstep validator at `scripts/check-lockstep.js` extends with `checkRationaleTagLockstep`, which: (a) parses the 20 tag names from this §3.16 table, (b) extracts the `RATIONALE_TAGS` constant from `src/lib/feedback/types.ts`, (c) asserts set equality. The validator is count-agnostic (it derives the cardinality from the table); the "20" here is documentation, not a hard-coded gate. Failure messages name this section as canonical and direct fixes at the code, not the doc.
 
 ---
 

@@ -58,8 +58,9 @@ export default function EngineeringRigor() {
           {/* STEVEN: M5 = src/lib/data/schema/M5_drop_kms_columns.sql, which
               dropped the KMS unredacted-payload columns + pii_reviewer role. */}
           <Rigor title="Raw personal data is never stored, guaranteed by absence">
-            SafeEval never stores raw personal data, and that&apos;s guaranteed
-            by the way the system is built, not by a promise to be careful. An
+            SafeEval is privacy-preserving by design: raw personal data is
+            never stored, and that&apos;s guaranteed by the way the system is
+            built, not by a promise to be careful. An
             early change (M5) deleted the places that could have held sensitive,
             un-redacted content, along with the special access role that went
             with them. Redaction runs before anything is saved, and the place
