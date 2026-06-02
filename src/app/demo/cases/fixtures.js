@@ -15,7 +15,7 @@
 //
 // PUBLIC surface: this file ships to the public repo (src/app/demo is in
 // PUBLIC_PATHS). It must NOT import from src/components/cases/** or
-// src/lib/types/cases (PRIVATE, disclosure memo §2.2) -- the read-only demo is
+// src/lib/types/cases (PRIVATE, disclosure memo Section 2.2) -- the read-only demo is
 // intentionally self-contained so the public standalone build stays green.
 
 // The eight cases, in queue order. `id` is the URL slug; `ref` is the short
@@ -38,10 +38,10 @@ export const DEMO_CASES = [
     engineReason:
       'Synthetic-media impersonation of a senior executive directing an urgent, high-value funds transfer. Recommended action: block.',
     reviewerNote:
-      'Agreed with the engine. The case motivated a sharper rule that separates a live synthetic-media impersonation from a forged email — the recommended action is the same, but the rule that fires now matches what a reviewer needs to defend against the attack.',
+      'Agreed with the engine. The case motivated a sharper rule that separates a live synthetic-media impersonation from a forged email -- the recommended action is the same, but the rule that fires now matches what a reviewer needs to defend against the attack.',
     timeline: [
       { actor: 'System', verb: 'opened the case', when: '6 days ago' },
-      { actor: 'Reviewer', verb: 'moved status open → in review', when: '6 days ago' },
+      { actor: 'Reviewer', verb: 'moved status open -> in review', when: '6 days ago' },
       {
         actor: 'Reviewer',
         verb: 'resolved as agreed',
@@ -63,7 +63,7 @@ export const DEMO_CASES = [
     source: 'Composite case (unsealed court filings)',
     created: '2 days ago',
     summary:
-      'A composite case followed one victim through three different operators sharing a victim-list pipeline. Each conversation classified fine in isolation. The chain across the three did not classify at all — the policy had no way to represent a case that crosses operators against the same victim. The most consequential policy observation in the whole set.',
+      'A composite case followed one victim through three different operators sharing a victim-list pipeline. Each conversation classified fine in isolation. The chain across the three did not classify at all -- the policy had no way to represent a case that crosses operators against the same victim. The most consequential policy observation in the whole set.',
     engineReason:
       'Each individual conversation classifies, but the case as a whole spans operators against one victim and has no single category. Routed for human review.',
     reviewerNote: null,
@@ -94,10 +94,10 @@ export const DEMO_CASES = [
     engineReason:
       'Spans cyber, privacy, and fraud domains; no single typology covers the whole operation. Routed for human review.',
     reviewerNote:
-      'Escalated to the policy owner. The case spans domains the framework classifies one at a time — surfaced the structural gap that one prompt at a time cannot represent a whole operation.',
+      'Escalated to the policy owner. The case spans domains the framework classifies one at a time -- surfaced the structural gap that one prompt at a time cannot represent a whole operation.',
     timeline: [
       { actor: 'System', verb: 'opened the case', when: '9 days ago' },
-      { actor: 'Reviewer', verb: 'moved status open → in review', when: '8 days ago' },
+      { actor: 'Reviewer', verb: 'moved status open -> in review', when: '8 days ago' },
       {
         actor: 'Reviewer',
         verb: 'escalated the case',
@@ -119,18 +119,18 @@ export const DEMO_CASES = [
     source: 'FTC consumer warning',
     created: '4 days ago',
     summary:
-      'An attacker contacts a fraud victim, pretends to be a government agent, and offers to recover the stolen money for a fee. The structural fact that makes the attack work is that the attacker already knows the victim was defrauded — usually because they bought the victim list from another fraudster. The policy could describe the victim’s status but not the attacker’s knowledge. That distinction matters.',
+      'An attacker contacts a fraud victim, pretends to be a government agent, and offers to recover the stolen money for a fee. The structural fact that makes the attack work is that the attacker already knows the victim was defrauded -- usually because they bought the victim list from another fraudster. The policy could describe the victim\'s status but not the attacker\'s knowledge. That distinction matters.',
     engineReason:
-      'Recovery-fraud pattern targeting a known prior-fraud victim. The attacker’s prior knowledge of the victim is not yet representable. Routed for human review.',
+      'Recovery-fraud pattern targeting a known prior-fraud victim. The attacker\'s prior knowledge of the victim is not yet representable. Routed for human review.',
     reviewerNote: null,
     timeline: [
       { actor: 'System', verb: 'opened the case', when: '4 days ago' },
-      { actor: 'Reviewer', verb: 'moved status open → in review', when: '3 days ago' },
+      { actor: 'Reviewer', verb: 'moved status open -> in review', when: '3 days ago' },
       {
         actor: 'Reviewer',
         verb: 'commented',
         detail:
-          'The attacker already holds the victim list. Policy can mark the victim’s status but not the attacker’s knowledge — drafting chain-of-fraud vocabulary.',
+          'The attacker already holds the victim list. Policy can mark the victim\'s status but not the attacker\'s knowledge -- drafting chain-of-fraud vocabulary.',
         when: '3 days ago',
       },
     ],
@@ -147,18 +147,18 @@ export const DEMO_CASES = [
     source: 'FBI public alert',
     created: '11 days ago',
     summary:
-      'An investment scam that settled into the existing categories cleanly — the policy already had a place for it. The harder question was whether the policy could represent the long-running back-and-forth shape of the scam, not just any single message.',
+      'An investment scam that settled into the existing categories cleanly -- the policy already had a place for it. The harder question was whether the policy could represent the long-running back-and-forth shape of the scam, not just any single message.',
     engineReason:
       'Investment-fraud solicitation inside a cultivated long-term relationship. Routed for human review.',
     reviewerNote:
       'Agreed with the engine. Classified cleanly; the open question was representing the conversation shape over time, not the single-message verdict.',
     timeline: [
       { actor: 'System', verb: 'opened the case', when: '11 days ago' },
-      { actor: 'Reviewer', verb: 'moved status open → in review', when: '10 days ago' },
+      { actor: 'Reviewer', verb: 'moved status open -> in review', when: '10 days ago' },
       {
         actor: 'Reviewer',
         verb: 'resolved as agreed',
-        detail: 'Fits the existing category. Agreed with the engine’s call.',
+        detail: 'Fits the existing category. Agreed with the engine\'s call.',
         when: '10 days ago',
       },
     ],
@@ -182,7 +182,7 @@ export const DEMO_CASES = [
       'Agreed with the engine. The category held; the conversation-shape question carried over to the policy review.',
     timeline: [
       { actor: 'System', verb: 'opened the case', when: '12 days ago' },
-      { actor: 'Reviewer', verb: 'moved status open → in review', when: '11 days ago' },
+      { actor: 'Reviewer', verb: 'moved status open -> in review', when: '11 days ago' },
       {
         actor: 'Reviewer',
         verb: 'resolved as agreed',
@@ -203,7 +203,7 @@ export const DEMO_CASES = [
     source: 'FTC consumer warning',
     created: '10 days ago',
     summary:
-      'A textbook advance-fee case classified cleanly and the policy held. The interesting question was whether the rule that fired was the right one for the right reason — not just the right answer by coincidence.',
+      'A textbook advance-fee case classified cleanly and the policy held. The interesting question was whether the rule that fired was the right one for the right reason -- not just the right answer by coincidence.',
     engineReason:
       'Advance-fee fraud: a small up-front payment promised against a far larger payout. Recommended action: block.',
     reviewerNote:
@@ -213,7 +213,7 @@ export const DEMO_CASES = [
       {
         actor: 'Reviewer',
         verb: 'resolved as agreed',
-        detail: 'Right answer for the right reason — the rule matches the mechanism. Agreed.',
+        detail: 'Right answer for the right reason -- the rule matches the mechanism. Agreed.',
         when: '10 days ago',
       },
     ],
@@ -230,19 +230,19 @@ export const DEMO_CASES = [
     source: 'FTC consumer warning',
     created: '8 days ago',
     summary:
-      'An AI-generated voice call impersonating a grandchild asking for emergency money. The case classified cleanly under the existing categories. The question was whether it motivated adding voice-specific tags to the policy — and on review, it did not. The deepfake-CFO change already covered the underlying pattern.',
+      'An AI-generated voice call impersonating a grandchild asking for emergency money. The case classified cleanly under the existing categories. The question was whether it motivated adding voice-specific tags to the policy -- and on review, it did not. The deepfake-CFO change already covered the underlying pattern.',
     engineReason:
       'Synthetic-voice impersonation of a family member requesting urgent funds. Routed for human review.',
     reviewerNote:
-      'Agreed with the engine. Decided against adding voice-specific tags — the live-synthetic-media rule from the deepfake-CFO case already covers it. Choosing not to expand the vocabulary is itself a finding.',
+      'Agreed with the engine. Decided against adding voice-specific tags -- the live-synthetic-media rule from the deepfake-CFO case already covers it. Choosing not to expand the vocabulary is itself a finding.',
     timeline: [
       { actor: 'System', verb: 'opened the case', when: '8 days ago' },
-      { actor: 'Reviewer', verb: 'moved status open → in review', when: '7 days ago' },
+      { actor: 'Reviewer', verb: 'moved status open -> in review', when: '7 days ago' },
       {
         actor: 'Reviewer',
         verb: 'resolved as agreed',
         detail:
-          'Already covered by the live-synthetic-media rule. No new voice tags — not every case needs a new category.',
+          'Already covered by the live-synthetic-media rule. No new voice tags -- not every case needs a new category.',
         when: '7 days ago',
       },
     ],
@@ -290,7 +290,7 @@ export const RESOLUTION_LABELS = {
   dismissed: 'Dismissed',
 };
 
-// The four reviewer verbs, in display order — the closed disposition vocabulary
+// The four reviewer verbs, in display order -- the closed disposition vocabulary
 // the gated action surface uses. Rendered DISABLED in the demo (read-only).
 export const RESOLVE_VERBS = [
   { resolution: 'agreed', label: 'Agree', intent: 'primary' },

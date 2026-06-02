@@ -235,7 +235,7 @@ export default function Decisions() {
           <Decision
             n={7}
             id="sla-non-blocking-breach"
-            title="P0–P3 SLAs with a non-blocking breach signal"
+            title="P0-P3 SLAs with a non-blocking breach signal"
           >
             Cases carry four priority tiers, and the SLA is computed at open
             time by a trigger. A breach shows up as a red pill in the UI but

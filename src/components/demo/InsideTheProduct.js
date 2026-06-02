@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-// "Inside the case-management product" — annotated screenshots of the gated
+// "Inside the case-management product" -- annotated screenshots of the gated
 // case-management surface (visual-demos memo, Option D, Part 2). The orchestrator
 // can't sign into the gated app to capture screenshots, so this ships the section
 // structure and caption copy with placeholder image slots; Steven drops the real
@@ -17,7 +17,7 @@ import Link from 'next/link';
 //
 // STEVEN: the image src paths still point at /case-study-shots/*.png even though
 // this component now lives under src/components/demo/. The public asset dir was
-// NOT renamed — that's a separate disclosure-policy adjudication. Future cleanup:
+// NOT renamed -- that's a separate disclosure-policy adjudication. Future cleanup:
 // decide whether to rename public/case-study-shots/ -> public/demo-shots/ (and
 // update the four src paths below) once you settle the real screenshots.
 
@@ -27,14 +27,14 @@ const SHOTS = [
     alt: 'The SafeEval case queue, clustered by typology and severity.',
     title: 'The queue is organized by what to decide, not when it arrived',
     caption:
-      'The reviewer queue clusters by typology and severity, not by arrival time. Each case opens to a detail view with the engine’s verdict, the policy spec it was evaluated against, and the four resolution verbs — agreed, disagree, escalated, dismissed — that close the case. A reviewer sees what they need to decide, not the engine internals. The point is throughput on the cases that matter, not a chronological inbox.',
+      'The reviewer queue clusters by typology and severity, not by arrival time. Each case opens to a detail view with the engine\'s verdict, the policy spec it was evaluated against, and the four resolution verbs -- agreed, disagree, escalated, dismissed -- that close the case. A reviewer sees what they need to decide, not the engine internals. The point is throughput on the cases that matter, not a chronological inbox.',
   },
   {
     src: '/case-study-shots/decisions.png',
     alt: 'The append-only decisions ledger showing closed-case events.',
     title: 'Every decision is on the record, and the record is immutable',
     caption:
-      'Every closed case writes an append-only event into the ledger. That ledger is three things at once: the audit trail compliance reads from, the calibration corpus for training new reviewers, and the source for close-the-loop metrics. Once a case resolves, the disposition is immutable — a reviewer who disagrees with the engine never overwrites its verdict; both are kept side by side. Nothing about a decision changes invisibly after the fact.',
+      'Every closed case writes an append-only event into the ledger. That ledger is three things at once: the audit trail compliance reads from, the calibration corpus for training new reviewers, and the source for close-the-loop metrics. Once a case resolves, the disposition is immutable -- a reviewer who disagrees with the engine never overwrites its verdict; both are kept side by side. Nothing about a decision changes invisibly after the fact.',
   },
   {
     src: '/case-study-shots/reviewer.png',
@@ -46,9 +46,9 @@ const SHOTS = [
   {
     src: '/case-study-shots/dashboard.png',
     alt: 'The case-management dashboard with queue, disposition mix, and time KPIs.',
-    title: 'The dashboard answers a T&S lead’s three questions on first load',
+    title: 'The dashboard answers a T&S lead\'s three questions on first load',
     caption:
-      'The dashboard answers three questions on first load: what’s in the queue right now, what the disposition mix looks like this week, and where reviewers are spending their time. T&S leads scan the KPIs, not the case list — the list is where reviewers work, the dashboard is where the lead decides whether the team is keeping up. Trends are the point, so the week-over-week movement is what reads first.',
+      'The dashboard answers three questions on first load: what\'s in the queue right now, what the disposition mix looks like this week, and where reviewers are spending their time. T&S leads scan the KPIs, not the case list -- the list is where reviewers work, the dashboard is where the lead decides whether the team is keeping up. Trends are the point, so the week-over-week movement is what reads first.',
   },
 ];
 
@@ -75,7 +75,7 @@ export default function InsideTheProduct() {
           ))}
         </div>
 
-        {/* Optional fifth subsection — link out to the live read-only walkthrough. */}
+        {/* Optional fifth subsection -- link out to the live read-only walkthrough. */}
         <div className="mt-12 rounded-3xl bg-tool p-8 md:p-10 border border-slate-200">
           <h3 className="text-2xl font-semibold text-slate-900 tracking-tight">
             Try it: a read-only walkthrough

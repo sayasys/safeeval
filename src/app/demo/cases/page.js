@@ -1,4 +1,4 @@
-// PUBLIC read-only case-management walkthrough — list view (visual-demos memo,
+// PUBLIC read-only case-management walkthrough -- list view (visual-demos memo,
 // Option D). The one real interactive surface a hiring panel can click through
 // without signing up: the eight case-study cases, rendered with the same chrome
 // as the gated /app/cases queue, but fully static and write-free.
@@ -7,7 +7,7 @@
 // corpus is the hard-coded fixture array in ./fixtures. force-static makes the
 // prerender contract explicit.
 //
-// PUBLIC surface — src/app/demo is in scripts/sync-to-public.sh PUBLIC_PATHS.
+// PUBLIC surface -- src/app/demo is in scripts/sync-to-public.sh PUBLIC_PATHS.
 // Deliberately self-contained: it imports NOTHING from the PRIVATE
 // src/components/cases/** or src/lib/data/** so the public standalone build is
 // clean and no SaaS-only logic leaks.
@@ -42,7 +42,7 @@ export default function DemoCasesListPage() {
           </p>
         </header>
 
-        {/* Desktop table — mirrors the gated queue columns (ID, subject, type,
+        {/* Desktop table -- mirrors the gated queue columns (ID, subject, type,
             priority, status, source). */}
         <div className="hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm md:block">
           <table className="w-full text-left text-sm">

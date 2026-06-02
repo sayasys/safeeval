@@ -1,4 +1,4 @@
-// PUBLIC demo hub — the landing page for everything a visitor can try without
+// PUBLIC demo hub -- the landing page for everything a visitor can try without
 // signing up: the live evaluator, the threat-intelligence pipeline, and the
 // read-only case-management walkthrough. Surfaced in the top nav as "Demo".
 //
@@ -9,7 +9,7 @@
 // Static by construction: no auth, no DB, no cookies()/headers(). force-static
 // makes the prerender contract explicit.
 //
-// PUBLIC surface — src/app/demo is in scripts/sync-to-public.sh PUBLIC_PATHS.
+// PUBLIC surface -- src/app/demo is in scripts/sync-to-public.sh PUBLIC_PATHS.
 // Self-contained: imports only next/link + the shared landing Nav/Footer, so the
 // public standalone build stays clean.
 
@@ -28,14 +28,14 @@ export const metadata = {
 
 // Eyebrow tags honestly distinguish the live, interactive surfaces from the
 // read-only walkthrough (the case queue is seeded fixtures with actions
-// disabled — see /demo/cases DemoBanner).
+// disabled -- see /demo/cases DemoBanner).
 const DEMOS = [
   {
     href: '/evaluator',
     eyebrow: 'Live',
     title: 'Evaluator',
     body:
-      'Paste a prompt, conversation, or media file and see how SafeEval classifies it against the same fraud-and-scams policy a reviewer would apply — with the reasoning behind every verdict.',
+      'Paste a prompt, conversation, or media file and see how SafeEval classifies it against the same fraud-and-scams policy a reviewer would apply -- with the reasoning behind every verdict.',
     cta: 'Open the evaluator',
   },
   {
@@ -43,7 +43,7 @@ const DEMOS = [
     eyebrow: 'Live',
     title: 'Threat intelligence',
     body:
-      'SafeEval monitors public fraud-and-scams reporting and extracts tactics, techniques, and procedures into the closed-set vocabulary the policy framework uses — never identities or victim data.',
+      'SafeEval monitors public fraud-and-scams reporting and extracts tactics, techniques, and procedures into the closed-set vocabulary the policy framework uses -- never identities or victim data.',
     cta: 'View intelligence',
   },
   {
@@ -51,7 +51,7 @@ const DEMOS = [
     eyebrow: 'Read-only',
     title: 'Case management',
     body:
-      'Walk the reviewer queue: the eight case-study cases rendered with the same chrome as the gated app — triage, disposition, and the append-only audit trail, read-only.',
+      'Walk the reviewer queue: the eight case-study cases rendered with the same chrome as the gated app -- triage, disposition, and the append-only audit trail, read-only.',
     cta: 'Open the walkthrough',
   },
 ];

@@ -1,4 +1,4 @@
-// PUBLIC read-only case-management walkthrough — detail view (visual-demos memo,
+// PUBLIC read-only case-management walkthrough -- detail view (visual-demos memo,
 // Option D). Mirrors the gated /app/cases/[id] two-column layout (engine verdict
 // + payload + timeline on the left, the action surface on the right) but the
 // action surface is rendered DISABLED and there is no write path.
@@ -6,7 +6,7 @@
 // generateStaticParams + force-static prerender one HTML file per fixture case
 // at build time. An unknown id 404s via notFound().
 //
-// PUBLIC surface — src/app/demo is in PUBLIC_PATHS. Self-contained: no imports
+// PUBLIC surface -- src/app/demo is in PUBLIC_PATHS. Self-contained: no imports
 // from the PRIVATE case-mgmt component tree or data layer.
 
 import Link from 'next/link';
@@ -53,7 +53,7 @@ function Field({ label, value }) {
   return (
     <div>
       <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="mt-0.5 text-sm text-slate-800">{value || '—'}</dd>
+      <dd className="mt-0.5 text-sm text-slate-800">{value || '--'}</dd>
     </div>
   );
 }
@@ -120,7 +120,7 @@ export default function DemoCaseDetailPage({ params }) {
             </Card>
           </div>
 
-          {/* Right 1/3 — read-only action surface */}
+          {/* Right 1/3 -- read-only action surface */}
           <div className="lg:col-span-1">
             <ReadOnlyActionPanel caseRow={c} />
           </div>

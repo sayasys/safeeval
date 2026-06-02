@@ -1,5 +1,5 @@
 // Server-safe presentational chrome for the read-only /demo/cases walkthrough.
-// No 'use client', no hooks, no Date.now — every piece renders statically so the
+// No 'use client', no hooks, no Date.now -- every piece renders statically so the
 // route prerenders. The look mirrors the gated /app/cases surface; the logic is
 // re-implemented here (not imported from the PRIVATE src/components/cases/**) so
 // this PUBLIC route stays self-contained and the public standalone build is
@@ -26,7 +26,7 @@ export function DemoBanner() {
             Read-only demo
           </span>
           A walkthrough of the case-management surface with seeded cases. The live
-          product is behind sign-up — actions are disabled here.
+          product is behind sign-up -- actions are disabled here.
         </p>
         <Link
           href="/signup"
@@ -57,7 +57,7 @@ export function TypePill({ caseType }) {
   return <span className={pillClass(meta)}>{meta.label}</span>;
 }
 
-// The read-only action surface — the four resolve verbs rendered DISABLED, with a
+// The read-only action surface -- the four resolve verbs rendered DISABLED, with a
 // tooltip explaining why. Mirrors the gated CaseActionSurface so a reviewer sees
 // exactly the decision the real product asks for, minus the ability to write.
 const VERB_INTENT_CLASS = {
@@ -67,7 +67,7 @@ const VERB_INTENT_CLASS = {
   danger: 'border-red-300 bg-white text-red-700',
 };
 
-const READ_ONLY_TOOLTIP = 'Read-only demo — actions disabled';
+const READ_ONLY_TOOLTIP = 'Read-only demo -- actions disabled';
 
 export function ReadOnlyActionPanel({ caseRow }) {
   const resolved = caseRow.status === 'resolved' || caseRow.status === 'escalated_external';
@@ -115,7 +115,7 @@ export function ReadOnlyActionPanel({ caseRow }) {
   );
 }
 
-// Static event timeline — same shape as the gated CaseTimeline, fed from the
+// Static event timeline -- same shape as the gated CaseTimeline, fed from the
 // fixture's static event list (newest-first ordering preserved).
 export function DemoTimeline({ events }) {
   if (!events || events.length === 0) {
