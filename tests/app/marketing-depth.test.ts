@@ -115,13 +115,16 @@ describe('depth: text-heavy sections carry an illustrative glyph', () => {
   it('the setup cards render a per-card icon', () => {
     expect(read('src/components/case-study/Setup.js')).toContain('SetupIcon');
   });
-  it('the trust signals read as a number-led proof strip', () => {
-    // The 2026-05-30 polish replaced the four labelled icon-cards with
-    // number-led proof statements: no card chrome, no per-card glyph, the
-    // strong fact leads at display scale.
+  it('the trust signals read as a verb-led proof strip', () => {
+    // The 2026-05-30 polish replaced the four labelled icon-cards with a
+    // chrome-free proof strip: no card chrome, no per-card glyph, the strong
+    // fact leads at display scale. The 2026-06-01 TrustSignals sync then
+    // dropped the raw test-count claim -- the lead slot now carries a verb
+    // ('Verified') and the label says *what* the suite checks.
     const src = read('src/components/landing/TrustSignals.js');
-    expect(src).toContain('text-5xl md:text-6xl');
-    expect(src).toContain('908');
+    expect(src).toContain('text-4xl md:text-5xl');
+    expect(src).toContain('Verified');
+    expect(src).toContain('Classifier behavior, API contracts, and policy lockstep, checked on every commit');
     expect(src).not.toContain('shadow-card');
   });
   it('the landing case-study preview shows a stat block', () => {
