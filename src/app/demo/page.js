@@ -16,6 +16,7 @@
 import Link from 'next/link';
 import Nav from '../../components/landing/Nav';
 import Footer from '../../components/landing/Footer';
+import InsideTheProduct from '../../components/demo/InsideTheProduct';
 
 export const dynamic = 'force-static';
 
@@ -111,6 +112,14 @@ export default function DemoHubPage() {
           ))}
         </div>
       </div>
+
+      {/* The screenshots of the gated case-management product. Full-bleed bg-white
+          panel below the open-demo cards; it carries its own "Inside the
+          case-management product" heading + lede, which bridge the two halves of
+          the page. Moved here from /case-study (it's the same intent: a way to
+          see the product without signing up). */}
+      <InsideTheProduct />
+
       <Footer />
     </main>
   );
