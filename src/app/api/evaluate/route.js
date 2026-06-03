@@ -75,6 +75,15 @@ import { maybePersistEvaluation } from '@/lib/data';
 import { detectMedia } from '@/lib/media-detection';
 import { maxBytesFor, maxLabelFor } from '@/lib/media-evaluator/upload';
 
+// Function timeout headroom. The conversation pipeline runs 4 sequential model
+// calls (haiku-4-5 then 3x sonnet-4-6), ~58s for a 7-turn conversation -- right
+// at Vercel's ~60s default. Without this, heavier runs are killed mid-flight
+// (FUNCTION_INVOCATION_TIMEOUT -> responseStatusCode:0) and the platform error
+// object renders as "[object Object]" client-side. 300 is the Vercel Pro max
+// for the default (non-fluid) runtime; on the Hobby plan Vercel clamps this to
+// 60s at build, so this requires the project to be on Pro to take full effect.
+export const maxDuration = 300;
+
 // Multipart media upload (Evaluator image / audio tabs). Builds the engine's
 // media_artifact envelope and routes through detectMedia() -- the same Stage 0
 // detector the v5 pipeline calls when a prompt/conversation envelope carries a

@@ -1,5 +1,6 @@
 import { Inter } from 'next/font/google';
 import './globals.css';
+import AuthBoot from './_components/AuthBoot';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -15,7 +16,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="bg-tool text-slate-800 font-sans antialiased">{children}</body>
+      <body className="bg-tool text-slate-800 font-sans antialiased">
+        <AuthBoot />
+        {children}
+      </body>
     </html>
   );
 }

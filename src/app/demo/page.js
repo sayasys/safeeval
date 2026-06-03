@@ -17,6 +17,10 @@ import Link from 'next/link';
 import Nav from '../../components/landing/Nav';
 import Footer from '../../components/landing/Footer';
 import InsideTheProduct from '../../components/demo/InsideTheProduct';
+// Self-service signup kill-switch -- src/lib/auth/signups.ts. Imported directly
+// (not via the auth barrel) so this static public page stays SDK-free. Flip the
+// flag to true to bring the "Sign up to run the full product" CTA back.
+import { SIGNUPS_ENABLED } from '@/lib/auth/signups';
 
 export const dynamic = 'force-static';
 
@@ -54,6 +58,30 @@ const DEMOS = [
       'Walk the reviewer queue: the eight case-study cases rendered with the same chrome as the gated app -- triage, disposition, and the append-only audit trail, read-only.',
     cta: 'Open the walkthrough',
   },
+  {
+    href: '/demo/classifiers',
+    eyebrow: 'Read-only',
+    title: 'Custom classifiers',
+    body:
+      'See the structured definition flow a customer uses to add one tag to a closed-set L3 group -- group placement, definition prose, examples -- with the design rationale behind it, read-only.',
+    cta: 'Open the walkthrough',
+  },
+  {
+    href: '/demo/patterns',
+    eyebrow: 'Read-only',
+    title: 'Pattern composer',
+    body:
+      'See how a customer composes a named pattern from closed-set and custom L3 tags -- a checklist that overlays the base envelope without replacing it -- with the design rationale behind it, read-only.',
+    cta: 'Open the walkthrough',
+  },
+  {
+    href: '/demo/operating-model',
+    eyebrow: 'Reference',
+    title: 'Operating model',
+    body:
+      'How a signal becomes a resolved case: the five-stage case lifecycle, the P0-P3 SLA tiers (live schema), ownership and escalation at each stage, and the operational-metrics board an ops lead runs the queue by.',
+    cta: 'View the operating model',
+  },
 ];
 
 export default function DemoHubPage() {
@@ -69,17 +97,24 @@ export default function DemoHubPage() {
             Try SafeEval without signing up
           </h1>
           <p className="mt-5 text-lg text-slate-700 leading-relaxed">
-            Three parts of the product are open to walk through right here. The
+            Several parts of the product are open to walk through right here. The
             evaluator and the intelligence pipeline run live; the
-            case-management queue is a read-only walkthrough of the gated
-            reviewer surface.{' '}
-            <Link
-              href="/signup"
-              className="text-brand-blue underline underline-offset-4 hover:text-brand-blue/80"
-            >
-              Sign up
-            </Link>{' '}
-            to run the full product against your own cases.
+            case-management queue and the two customization surfaces -- custom
+            classifiers and the pattern composer -- are read-only walkthroughs of
+            the gated reviewer-facing product.{' '}
+            {/* Sign up CTA -- hidden while self-service signup is closed
+                (src/lib/auth/signups.ts). Flip SIGNUPS_ENABLED to restore it. */}
+            {SIGNUPS_ENABLED && (
+              <>
+                <Link
+                  href="/signup"
+                  className="text-brand-blue underline underline-offset-4 hover:text-brand-blue/80"
+                >
+                  Sign up
+                </Link>{' '}
+                to run the full product against your own cases.
+              </>
+            )}
           </p>
         </header>
 

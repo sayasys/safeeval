@@ -16,12 +16,67 @@ import {
   signUpWithEmailPassword,
   signInWithOAuth,
 } from '@/lib/auth';
+// Self-service signup kill-switch -- src/lib/auth/signups.ts. Set it back to
+// true to re-open registration (that flag is the only edit needed).
+import { SIGNUPS_ENABLED } from '@/lib/auth/signups';
 import { deriveSignupState, friendlyAuthError } from './feedback';
 
 const IDLE = { status: 'idle', message: null, showLoginLink: false };
 const SUBMITTING = { status: 'submitting', message: null, showLoginLink: false };
 
+// While self-service signup is closed, the route renders this notice instead
+// of the form -- a direct URL cannot create an account, and the registration
+// action (signUpWithEmailPassword) also refuses server-side as a backstop.
+// Login stays fully reachable from here.
+function SignupClosed() {
+  return (
+    <main className="min-h-screen bg-tool text-slate-800 flex items-center justify-center px-6 py-12">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <Link href="/" className="text-2xl font-semibold tracking-tight text-slate-900">
+            SafeEval
+          </Link>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm text-center">
+          <h1 className="text-xl font-semibold text-slate-900 mb-3">
+            Sign-ups are currently closed
+          </h1>
+          <p className="text-sm text-slate-600">
+            Self-service registration is not open right now. The public demo is
+            available without an account, and existing users can still log in.
+          </p>
+
+          <div className="mt-6 flex flex-col gap-2">
+            <Link
+              href="/login"
+              className="w-full rounded-md bg-slate-900 text-white text-sm font-medium py-2 hover:bg-slate-800"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/demo"
+              className="w-full rounded-md border border-slate-200 text-sm py-2 hover:bg-slate-100"
+            >
+              Explore the demo
+            </Link>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function SignupPage() {
+  // Kill-switch gate. Branch in a hook-free wrapper so the form component below
+  // always calls its hooks unconditionally (React rules-of-hooks).
+  if (!SIGNUPS_ENABLED) {
+    return <SignupClosed />;
+  }
+  return <SignupForm />;
+}
+
+function SignupForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

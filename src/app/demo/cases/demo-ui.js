@@ -14,6 +14,10 @@ import {
   RESOLVE_VERBS,
   pillClass,
 } from './fixtures';
+// Self-service signup kill-switch -- src/lib/auth/signups.ts. Imported directly
+// (not via the auth barrel) so this static public route stays SDK-free. Flip the
+// flag to true to bring the "Sign up for the live product" CTA back.
+import { SIGNUPS_ENABLED } from '@/lib/auth/signups';
 
 // The always-visible honesty banner (memo risk #1 mitigation). It states plainly
 // that this is a read-only demo and points at sign-up for the live product.
@@ -28,12 +32,16 @@ export function DemoBanner() {
           A walkthrough of the case-management surface with seeded cases. The live
           product is behind sign-up -- actions are disabled here.
         </p>
-        <Link
-          href="/signup"
-          className="inline-flex shrink-0 items-center rounded-md bg-brand-blue px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-blue/90"
-        >
-          Sign up for the live product
-        </Link>
+        {/* Sign up CTA -- hidden while self-service signup is closed
+            (src/lib/auth/signups.ts). Flip SIGNUPS_ENABLED to restore it. */}
+        {SIGNUPS_ENABLED && (
+          <Link
+            href="/signup"
+            className="inline-flex shrink-0 items-center rounded-md bg-brand-blue px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-blue/90"
+          >
+            Sign up for the live product
+          </Link>
+        )}
       </div>
     </div>
   );

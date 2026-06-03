@@ -1,4 +1,8 @@
 import Link from 'next/link';
+// Self-service signup kill-switch -- src/lib/auth/signups.ts. Imported directly
+// (not via the auth barrel) so this public landing nav stays SDK-free. Set the
+// flag back to true to bring the Sign up CTA back.
+import { SIGNUPS_ENABLED } from '@/lib/auth/signups';
 
 // Inlined GitHub "mark" octocat. lucide-react dropped its brand icons (no
 // `Github` export in the pinned version), so we ship the canonical SVG path
@@ -89,13 +93,17 @@ export default function Nav({ current }) {
             Log in
           </Link>
 
-          {/* Sign up CTA -- live link to the shipped /signup OAuth flow. */}
-          <Link
-            href="/signup"
-            className="hidden md:inline-block bg-brand-blue text-white rounded-full px-5 py-2 text-sm hover:bg-brand-blue/90 transition-colors"
-          >
-            Sign up
-          </Link>
+          {/* Sign up CTA -- hidden while self-service signup is closed
+              (src/lib/auth/signups.ts). Flip SIGNUPS_ENABLED to true to restore
+              the live /signup link. Log in (above) stays for existing users. */}
+          {SIGNUPS_ENABLED && (
+            <Link
+              href="/signup"
+              className="hidden md:inline-block bg-brand-blue text-white rounded-full px-5 py-2 text-sm hover:bg-brand-blue/90 transition-colors"
+            >
+              Sign up
+            </Link>
+          )}
 
           {/* About -- sits at the far right of the link cluster, just left of
               the GitHub icon. Moved out of the center nav so the resting links

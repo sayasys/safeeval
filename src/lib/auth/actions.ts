@@ -13,6 +13,7 @@
 
 import { getSupabaseAuthBrowserClient } from './provider';
 import { SESSION_COOKIE_NAME } from './session';
+import { SIGNUPS_ENABLED } from './signups';
 import type { OAuthProvider } from './types';
 
 export interface AuthActionResult {
@@ -80,10 +81,85 @@ function persistFromSession(session: SupabaseSessionShape | null | undefined): v
   writeSessionCookie(session.access_token, session.expires_in ?? 3600);
 }
 
+// Translate one Supabase auth-state event into the cookie side-effect. Split
+// out from startSessionCookieSync so the cookie contract can be unit-tested
+// without constructing a Supabase client or dispatching real SDK events.
+//
+//   SIGNED_OUT                 -> clear the cookie.
+//   SIGNED_IN / INITIAL_SESSION / TOKEN_REFRESHED / USER_UPDATED
+//                              -> (re)write the cookie from the freshest
+//                                 session so the server-side middleware never
+//                                 reads a stale access token.
+//
+// persistFromSession no-ops on a null/absent session, so SIGNED_OUT is the
+// only event that must explicitly clear.
+export function applyAuthStateToCookie(
+  event: string,
+  session: SupabaseSessionShape | null | undefined,
+): void {
+  if (event === 'SIGNED_OUT') {
+    clearSessionCookie();
+    return;
+  }
+  persistFromSession(session);
+}
+
+// Idempotency guard: the auth-state listener must be registered exactly once
+// per browser session. A second registration would double-write the cookie on
+// every token refresh.
+let cookieSyncSubscription: { unsubscribe: () => void } | null = null;
+
+// THE LOAD-BEARING REFRESH FIX. The Supabase SDK auto-refreshes the JWT in
+// localStorage (autoRefreshToken: true in provider.ts) roughly hourly, but it
+// never touches the SESSION_COOKIE_NAME cookie that the server-side middleware
+// reads -- the cookie was written only at sign-in with Max-Age = the original
+// expires_in (~1h). So ~1h after sign-in the cookie expires and every server
+// route stops seeing the session: /app/* fails closed (redirect to /signup)
+// while /evaluator fails open (silently degrades to the public demo), which
+// reads to the user as "the Evaluator signed me out and dropped me to the demo
+// page".
+//
+// Registering onAuthStateChange keeps the cookie in lockstep with the SDK's
+// localStorage session: TOKEN_REFRESHED re-writes the cookie with the new
+// access token and Max-Age, SIGNED_OUT clears it, and SIGNED_IN covers both the
+// password path (redundant with signInWithPassword, harmless) and the OAuth
+// callback path (which previously never wrote the cookie at all -- see
+// signInWithOAuth). The SDK also fires INITIAL_SESSION on subscribe, which
+// re-writes the cookie from a freshly-rehydrated localStorage session on every
+// page load -- a free recovery path if the cookie had already lapsed.
+//
+// Mounted once from the AuthBoot client component in the root layout. Returns a
+// disposer so a remounting React effect stays idempotent.
+export function startSessionCookieSync(): () => void {
+  if (cookieSyncSubscription) return () => {};
+  let client;
+  try {
+    client = getSupabaseAuthBrowserClient();
+  } catch {
+    // Env vars missing (e.g. a deployment without auth configured): nothing to
+    // sync. No-op rather than throwing inside a boot effect.
+    return () => {};
+  }
+  const { data } = client.auth.onAuthStateChange((event, session) => {
+    applyAuthStateToCookie(event, session as SupabaseSessionShape | null);
+  });
+  cookieSyncSubscription = data.subscription;
+  return () => {
+    data.subscription.unsubscribe();
+    cookieSyncSubscription = null;
+  };
+}
+
 export async function signUpWithEmailPassword(
   email: string,
   password: string,
 ): Promise<AuthActionResult> {
+  // Self-service signup kill-switch (src/lib/auth/signups.ts). Refuse here, in
+  // the action itself, so a crafted request that bypasses the hidden UI still
+  // cannot create an account. Flip SIGNUPS_ENABLED back to true to re-open.
+  if (!SIGNUPS_ENABLED) {
+    return { ok: false, error: 'Self-service sign-up is currently closed.' };
+  }
   try {
     const client = getSupabaseAuthBrowserClient();
     const { data, error } = await client.auth.signUp({ email, password });
@@ -129,14 +205,95 @@ export async function signInWithOAuth(
       options: redirectTo ? { redirectTo } : undefined,
     });
     if (error) return { ok: false, error: error.message };
-    // OAuth flows complete via redirect; the post-callback page is expected
-    // to read the session and call persistFromSession. Phase 1 leaves the
-    // callback handler stubbed -- the caller is responsible for following
-    // up; Phase 3 wires the dedicated /auth/callback route.
+    // OAuth flows complete via redirect; nothing more to do here. On return,
+    // the SDK's detectSessionInUrl (provider.ts) rehydrates the session and
+    // fires SIGNED_IN, which startSessionCookieSync turns into the first cookie
+    // write -- so the OAuth path is now covered by the same listener that keeps
+    // the cookie fresh, without a dedicated /auth/callback route.
     return { ok: true };
   } catch (err) {
     return { ok: false, error: errorMessage(err) };
   }
+}
+
+// Password recovery -- step 1. Triggers the provider's recovery email. The
+// redirectTo is the absolute URL the email link lands on after the provider's
+// token-verify hop; it must be registered in the provider's allowed redirect
+// URLs (Supabase Auth -> URL Configuration -> Redirect URLs) or the provider
+// silently falls back to the Site URL. The recovery page passes
+// `${origin}/reset-password` so the link returns the user to the new-password
+// form. Always resolves ok on a well-formed request even if the address has no
+// account -- the provider does not disclose account existence, and neither do
+// we (the caller shows a neutral "check your email" message).
+export async function requestPasswordReset(
+  email: string,
+  redirectTo?: string,
+): Promise<AuthActionResult> {
+  try {
+    const client = getSupabaseAuthBrowserClient();
+    const { error } = await client.auth.resetPasswordForEmail(
+      email,
+      redirectTo ? { redirectTo } : undefined,
+    );
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: errorMessage(err) };
+  }
+}
+
+// Password recovery -- step 2. Sets a new password on the currently-active
+// session. The recovery link establishes that session via the SDK's
+// detectSessionInUrl (provider.ts) before this runs, so updateUser writes the
+// new password against the recovered identity. The SDK fires USER_UPDATED on
+// success, which startSessionCookieSync turns into a fresh middleware cookie --
+// so the user is fully signed in afterward and the caller can route into /app.
+// No new session object is handled here; the cookie sync owns that side effect.
+export async function updateUserPassword(
+  newPassword: string,
+): Promise<AuthActionResult> {
+  try {
+    const client = getSupabaseAuthBrowserClient();
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: errorMessage(err) };
+  }
+}
+
+// Browser-only. Reports whether an auth session is currently active and keeps
+// reporting as that changes. The /reset-password page uses this to decide
+// between the "set a new password" form (a recovery link established a session)
+// and the "request a reset email" form. The recovery link's tokens are parsed
+// out of the URL asynchronously by the SDK, so the session can appear a beat
+// after mount; the onAuthStateChange subscription flips the page into recovery
+// mode when it does, and the immediate getSession() check covers the case where
+// the SDK already finished (e.g. the user navigated here holding a session
+// established on another page). Returns a disposer.
+export function watchForActiveSession(
+  onChange: (hasSession: boolean) => void,
+): () => void {
+  let client;
+  try {
+    client = getSupabaseAuthBrowserClient();
+  } catch {
+    // Env vars missing: no session is possible. Report once and no-op.
+    onChange(false);
+    return () => {};
+  }
+  client.auth
+    .getSession()
+    .then(({ data }) => onChange(Boolean(data.session)))
+    .catch(() => onChange(false));
+  const { data } = client.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') {
+      onChange(false);
+      return;
+    }
+    onChange(Boolean(session));
+  });
+  return () => data.subscription.unsubscribe();
 }
 
 export async function signOut(): Promise<AuthActionResult> {

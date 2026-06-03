@@ -15,7 +15,7 @@ export {
   SESSION_COOKIE_NAME,
 } from './session';
 
-export { requireOrgRole, roleSatisfies } from './roles';
+export { requireOrgRole, roleSatisfies, resolveCurrentOrgRole } from './roles';
 
 // Organization writes. ensurePersonalOrganization is the idempotent onboarding
 // hook called after signup; the *ForTesting seams let unit tests inject a fake
@@ -26,14 +26,19 @@ export {
 export {
   setOrgStoreForTesting,
   resetOrgStoreForTesting,
+  lookupUser,
 } from './org-store';
-export type { OrgDataStore } from './org-store';
+export type { OrgDataStore, UserSummary } from './org-store';
 
 export {
   signUpWithEmailPassword,
   signInWithEmailPassword,
   signInWithOAuth,
   signOut,
+  startSessionCookieSync,
+  requestPasswordReset,
+  updateUserPassword,
+  watchForActiveSession,
 } from './actions';
 
 export {
@@ -44,3 +49,8 @@ export {
 
 export { ORG_ROLES } from './types';
 export type { User, Organization, Membership, OAuthProvider, OrgRole } from './types';
+
+// Self-service signup kill-switch. Consumers in public landing / demo bundles
+// import it directly from './signups' to stay SDK-free; re-exported here for
+// the auth-aware surfaces that already pull the barrel.
+export { SIGNUPS_ENABLED } from './signups';

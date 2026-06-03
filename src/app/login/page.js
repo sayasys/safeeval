@@ -13,6 +13,10 @@ import {
   signInWithEmailPassword,
   signInWithOAuth,
 } from '@/lib/auth';
+// Self-service signup kill-switch -- src/lib/auth/signups.ts. Only the "create
+// an account" CTA below is gated; the login form, OAuth, and reset flow are
+// untouched. Flip the flag to true to bring the CTA back.
+import { SIGNUPS_ENABLED } from '@/lib/auth/signups';
 
 // Next.js 15 requires useSearchParams to live under a Suspense boundary
 // for the page to prerender; otherwise the build bails out with the CSR-
@@ -159,12 +163,17 @@ function LoginForm() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          New here?{' '}
-          <Link href="/signup" className="text-slate-900 hover:underline">
-            Create an account
-          </Link>
-        </p>
+        {/* "Create an account" CTA -- hidden while self-service signup is closed
+            (src/lib/auth/signups.ts). Flip SIGNUPS_ENABLED to restore it. The
+            login form above is unaffected either way. */}
+        {SIGNUPS_ENABLED && (
+          <p className="mt-6 text-center text-sm text-slate-600">
+            New here?{' '}
+            <Link href="/signup" className="text-slate-900 hover:underline">
+              Create an account
+            </Link>
+          </p>
+        )}
       </div>
     </main>
   );

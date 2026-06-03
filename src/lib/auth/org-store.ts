@@ -220,3 +220,37 @@ export function setOrgStoreForTesting(overrides: Partial<OrgDataStore>): void {
 export function resetOrgStoreForTesting(): void {
   active = realStore;
 }
+
+// Best-effort display info for a single user, by id. Used server-side to resolve
+// the actor for audit-trail chrome on record pages (brief 0104). Fail-open: a
+// missing id, an unknown user, or an unreachable users table all return null, so
+// a record page degrades to "System" rather than crashing. The mapping is never
+// exposed to the client beyond the resolved name/email the footer renders.
+export interface UserSummary {
+  user_id: string;
+  name?: string;
+  email?: string;
+}
+
+export async function lookupUser(
+  userId: string | null | undefined,
+): Promise<UserSummary | null> {
+  if (!userId) return null;
+  try {
+    const raw = rawClient();
+    const { data, error } = await raw
+      .from('users')
+      .select('id, display_name, email')
+      .eq('id', userId)
+      .maybeSingle();
+    if (error || !data) return null;
+    const row = data as { id: string; display_name?: string | null; email?: string | null };
+    return {
+      user_id: row.id,
+      name: row.display_name ?? undefined,
+      email: row.email ?? undefined,
+    };
+  } catch {
+    return null;
+  }
+}

@@ -34,6 +34,25 @@ export function roleSatisfies(actual: OrgRole, required: OrgRole): boolean {
   return ROLE_SATISFIES[required].has(actual);
 }
 
+// Non-throwing read counterpart to requireOrgRole: resolves the current user's
+// membership role in their active organization, or null when there is no session
+// / no membership. Used by surfaces that need the role to BRANCH (e.g. the case
+// add surface maps it to a feedback editor_role) rather than to gate. Applies the
+// same synthesized-personal-org owner fallback as requireOrgRole.
+export async function resolveCurrentOrgRole(): Promise<OrgRole | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  const org = await getOrganization();
+  if (!org) return null;
+
+  let actual = await orgStore().getMembershipRole(user.auth_user_id, org.id);
+  if (actual === null && (org.id.startsWith('personal-') || org.slug === 'personal')) {
+    actual = 'owner';
+  }
+  return actual;
+}
+
 export async function requireOrgRole(role: OrgRole): Promise<void> {
   const user = await getCurrentUser();
   if (!user) throw new UnauthorizedError();
