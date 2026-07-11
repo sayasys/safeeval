@@ -1,0 +1,32 @@
+name: salonos-verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "salonos/**"
+      - ".github/workflows/salonos-verify.yml"
+  pull_request:
+    paths:
+      - "salonos/**"
+      - ".github/workflows/salonos-verify.yml"
+
+jobs:
+  verify:
+    name: scripts/verify (lint + typecheck + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: salonos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: salonos/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: salonos/.nvmrc
+          cache: pnpm
+          cache-dependency-path: salonos/pnpm-lock.yaml
+      - name: Run scripts/verify
+        run: ./scripts/verify

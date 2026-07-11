@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Fresh clone → running system, idempotently (§6.1).
+# deps → local Supabase → migrate → seed → ready for `pnpm dev`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+say()  { printf '\n\033[1m== %s ==\033[0m\n' "$*"; }
+fail() { printf '\033[31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
+
+say "Toolchain"
+command -v node >/dev/null || fail "Node.js missing — install $(cat .nvmrc) (see .nvmrc), e.g. via nvm"
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' \
+  || fail "Node >= 22 required (found $(node --version)); this repo pins $(cat .nvmrc)"
+if ! command -v pnpm >/dev/null; then
+  command -v corepack >/dev/null || fail "pnpm missing and corepack unavailable — install pnpm 10 manually"
+  corepack enable
+fi
+echo "node $(node --version), pnpm $(pnpm --version)"
+
+say "Dependencies"
+pnpm install --frozen-lockfile
+
+say "Environment file"
+if [ ! -f .env ]; then
+  cp .env.example .env
+  echo "Created .env from .env.example — fill in secrets before using LINE/Anthropic/Opn features."
+else
+  echo ".env already present — leaving it untouched."
+fi
+
+mkdir -p scratch
+
+say "Local Supabase"
+if ! command -v supabase >/dev/null; then
+  echo "Supabase CLI not found — skipping local database."
+  echo "Install: https://supabase.com/docs/guides/local-development (then re-run scripts/bootstrap)"
+  exit 0
+fi
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker daemon not reachable — skipping local database. Start Docker and re-run scripts/bootstrap."
+  exit 0
+fi
+# `supabase start` is idempotent: already-running stacks are left alone.
+supabase --workdir infra start
+
+say "Migrate + seed"
+DATABASE_URL="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+export DATABASE_URL
+./scripts/migrate
+./scripts/seed
+
+say "Done"
+echo "Run 'pnpm dev' to start the dashboard on http://localhost:3000"

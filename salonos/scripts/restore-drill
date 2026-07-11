@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Backup-restore drill (§6.3: an untested backup is a hypothesis).
+# Executed at every architecture review (after S3, S6, S9).
+#
+# Local rehearsal of the restore path: dump the local database, restore it
+# into a scratch database, and verify row counts match. The production drill
+# additionally restores a Supabase automated backup into a scratch project —
+# that half requires dashboard access and is documented in
+# docs/engineering/restore-drill.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+DATABASE_URL="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+SCRATCH_DB="salonos_restore_drill"
+command -v psql >/dev/null || { echo "ERROR: psql not found" >&2; exit 1; }
+command -v pg_dump >/dev/null || { echo "ERROR: pg_dump not found" >&2; exit 1; }
+
+mkdir -p scratch
+dump="scratch/restore-drill.dump.sql"
+
+echo "1/4 dump source database"
+pg_dump "$DATABASE_URL" --no-owner --no-privileges > "$dump"
+
+echo "2/4 recreate scratch database $SCRATCH_DB"
+admin_url="${DATABASE_URL%/*}/postgres"
+psql "$admin_url" -v ON_ERROR_STOP=1 -q -c "drop database if exists $SCRATCH_DB;"
+psql "$admin_url" -v ON_ERROR_STOP=1 -q -c "create database $SCRATCH_DB;"
+
+echo "3/4 restore dump into scratch database"
+scratch_url="${DATABASE_URL%/*}/$SCRATCH_DB"
+psql "$scratch_url" -v ON_ERROR_STOP=1 -q -f "$dump"
+
+echo "4/4 verify row counts"
+src_events="$(psql "$DATABASE_URL" -tA -c 'select count(*) from events')"
+dst_events="$(psql "$scratch_url" -tA -c 'select count(*) from events')"
+src_salons="$(psql "$DATABASE_URL" -tA -c 'select count(*) from salons')"
+dst_salons="$(psql "$scratch_url" -tA -c 'select count(*) from salons')"
+echo "events: $src_events -> $dst_events | salons: $src_salons -> $dst_salons"
+[ "$src_events" = "$dst_events" ] && [ "$src_salons" = "$dst_salons" ] \
+  || { echo "RESTORE DRILL FAILED: row counts diverge" >&2; exit 1; }
+
+echo "restore-drill: PASSED (record the run in the architecture review notes)"

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Apply db/migrations/*.sql in filename (= timestamp) order, forward-only.
+# Tracks applied migrations in _migrations; re-running is a no-op (§6.3:
+# migrations are immutable after merge, so name-based tracking is sound).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+DATABASE_URL="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+command -v psql >/dev/null || { echo "ERROR: psql not found — install the Postgres client tools" >&2; exit 1; }
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c \
+  'create table if not exists _migrations (name text primary key, applied_at timestamptz not null default now());'
+
+shopt -s nullglob
+for file in db/migrations/*.sql; do
+  name="$(basename "$file")"
+  applied="$(psql "$DATABASE_URL" -tA -c "select 1 from _migrations where name = '$name'")"
+  if [ "$applied" = "1" ]; then
+    echo "skip   $name (already applied)"
+    continue
+  fi
+  echo "apply  $name"
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q --single-transaction \
+    -f "$file" -c "insert into _migrations (name) values ('$name');"
+done
+echo "migrate: done"

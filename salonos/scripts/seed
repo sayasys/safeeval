@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Load synthetic seed data (db/seed/seed.sql). Idempotent; synthetic only —
+# never real PII (§6.3).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+DATABASE_URL="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
+command -v psql >/dev/null || { echo "ERROR: psql not found — install the Postgres client tools" >&2; exit 1; }
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f db/seed/seed.sql
+echo "seed: done"
