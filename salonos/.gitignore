@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output & caches — deletable anytime, regenerable by one command (§6.3)
+.next/
+.turbo/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Scratch — swept at slice close, survives only by promotion (§6.3)
+scratch/
+
+# Secrets — never committed (§6.3)
+.env
+.env.local
+.env.*.local
+
+# Local Supabase state
+infra/supabase/.branches/
+infra/supabase/.temp/
+
+# OS noise
+.DS_Store
